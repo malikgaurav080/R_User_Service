@@ -7,24 +7,21 @@ module.exports.userAuth = async (req, res, next) => {
     const token = req.cookies.token || req.headers.authorization.split(" ")[1];
 
     if (!token) {
-      return res.status(401).json({ message: " phele Unauthorized" });
+      return res.status(401).json({ message: "Unauthorized User" });
     }
 
     const isBlacklisted = await blacklisttokenModel.find({ token });
 
     if (isBlacklisted.length) {
-      return res.status(401).json({ message: " phele ke baad Unauthorized" });
+      return res.status(401).json({ message: "Unauthorized User" });
     }
 
-    console.log(token);
-
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    console.log(decoded);
 
     const user = await userModel.findById(decoded.id || decoded.userId);
 
     if (!user) {
-      return res.status(401).json({ message: " sabse baad Unauthorized" });
+      return res.status(401).json({ message: "No user found" });
     }
 
     req.user = user;
